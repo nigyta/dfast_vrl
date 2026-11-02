@@ -107,6 +107,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       wget && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Security: CVE-2026-111497, an out-of-bounds write in the Brotli decoder. libbrotli1
+# arrives as a dependency of curl above, so it is upgraded explicitly rather than left
+# at whatever the base image carries. Ubuntu 24.04 fixes it in 1.1.0-2ubuntu0.1.
+RUN apt-get update && \
+    apt-get install -y --only-upgrade libbrotli1 && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* && \
+    dpkg -l libbrotli1 | tail -1 && \
+    dpkg --compare-versions "$(dpkg-query -W -f '${Version}' libbrotli1)" ge 1.1.0-2ubuntu0.1
+
 COPY --from=vadr-build /opt/vadr /opt/vadr
 
 # snpEff 5.0 (pinned: committed snpEffectPredictor.bin DBs were built with 5.0).
