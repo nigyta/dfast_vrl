@@ -314,28 +314,6 @@ def test_no_empty_qualifier_values(cox1_out: Path) -> None:
     assert not empty, f"qualifiers with empty values: {empty}"
 
 
-def test_record_conversion_is_pending_but_mss_still_produced(cox1_out: Path) -> None:
-    """dfast_record.json cannot be produced yet, and that must not fail the run.
-
-    Two fields of ddbj_record's v1 schema are unconditionally required but have
-    no value in a COX1 submission, so mss2json warns and is skipped:
-
-    * ``Reference.year`` -- DDBJ no longer needs a year for an Unpublished
-      reference, and emitting a blank ``year`` row instead is ANN2645:ERR.
-    * ``CommonSource.organism`` -- dr_tools only hoists source qualifiers shared
-      by every entry, and a barcode submission is deliberately several species.
-
-    The MSS files are the deliverable and ddbj-validator passes them, so the
-    pipeline warns and carries on. Delete this test once the schema is relaxed.
-    """
-    log = (cox1_out / "application.log").read_text()
-    assert "Failed to convert MSS to JSON" in log
-    assert not (cox1_out / "dfast_record.json").exists()
-    # The run succeeded and the submission files exist regardless.
-    assert_non_empty(cox1_out / f"{MSS_PREFIX}.annt.tsv")
-    assert_non_empty(cox1_out / f"{MSS_PREFIX}.seq.fa")
-
-
 def test_without_dblink_example(dfv_python: str, tmp_path: Path) -> None:
     """The DBLINK-less example runs and emits no DBLINK feature at all."""
     require_path(COX1_SPECIFIC_NO_DBLINK, "cox1 specific metadata (no DBLINK)")
