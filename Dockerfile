@@ -113,7 +113,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN apt-get update && \
     apt-get install -y --only-upgrade libbrotli1 && \
     apt-get clean && rm -rf /var/lib/apt/lists/* && \
-    dpkg -l libbrotli1 | tail -1
+    dpkg -l libbrotli1 | tail -1 && \
+    dpkg --compare-versions "$(dpkg-query -W -f '${Version}' libbrotli1)" ge 1.1.0-2ubuntu0.1
 
 COPY --from=vadr-build /opt/vadr /opt/vadr
 

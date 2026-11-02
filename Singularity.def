@@ -112,6 +112,15 @@ Stage: final
         python-is-python3 python3 python3-pip unzip wget
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
+    # Security: CVE-2026-111497, an out-of-bounds write in the Brotli decoder (same
+    # step as the Dockerfile). libbrotli1 arrives as a dependency of curl, so upgrade
+    # it explicitly and fail the build if the fixed version (1.1.0-2ubuntu0.1) is
+    # not what ended up installed.
+    apt-get update && apt-get install -y --only-upgrade libbrotli1
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+    dpkg -l libbrotli1 | tail -1
+    dpkg --compare-versions "$(dpkg-query -W -f '${Version}' libbrotli1)" ge 1.1.0-2ubuntu0.1
+
     # snpEff 5.0 (pinned: committed snpEffectPredictor.bin databases were built with 5.0)
     wget -q https://snpeff-public.s3.amazonaws.com/versions/snpEff_v5_0_core.zip -O /tmp/snpeff.zip
     unzip -q /tmp/snpeff.zip -d /opt
