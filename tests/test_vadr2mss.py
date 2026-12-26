@@ -44,6 +44,8 @@ CASES: list[ModelCase] = [
         fasta=EXAMPLES_DIR / "MW850590.fasta",
         metadata=EXAMPLES_DIR / "metadata.txt",
         isolate="hCov-19/Japan/SZ-NIG-12345/2021",
+        # ORF1ab is translated through a ribosomal slippage.
+        expect_in_annt=(("ribosomal_slippage", ""),),
     ),
     ModelCase(
         id="rsv",
@@ -70,6 +72,8 @@ CASES: list[ModelCase] = [
         fasta=FLU_DIR / "flu_test_seq.fa",
         metadata=FLU_DIR / "metadata_flu.txt",
         isolate="A/Japan/NIG-xxxxx/2023",
+        # PA-X (segment 3) is translated through a ribosomal slippage.
+        expect_in_annt=(("ribosomal_slippage", ""),),
     ),
     ModelCase(
         id="flu_B",
@@ -198,6 +202,12 @@ def test_pipeline(dfv_python: str, vadr2mss_bin: Path, tmp_path: Path, case: Mod
     annt_pairs = {tuple(row.split("\t")[3:5]) for row in annt_path.read_text().splitlines()}
     for pair in case.expect_in_annt:
         assert pair in annt_pairs, f"{pair} not found in {annt_path.name}"
+    # DDBJ writes a ribosomal slippage as the valueless /ribosomal_slippage.
+    # VADR's .tbl carries it as /exception="ribosomal slippage", which
+    # ddbj-validator rejects (ANN3290, ANN3110), so it must not reach the MSS.
+    assert ("exception", "ribosomal slippage") not in annt_pairs, (
+        f'/exception="ribosomal slippage" left in {annt_path.name}'
+    )
 
     # GenBank file sanity.
     gbk_text = (out_dir / "annotation.gbk").read_text()

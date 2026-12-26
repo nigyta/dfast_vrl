@@ -69,6 +69,12 @@ class FeatureData():
         """
         location = self.get_location()
         qualifiers = {k: [v] for k, v in self.qualifiers}
+        # VADR writes a ribosomal slippage as /exception="ribosomal slippage".
+        # DDBJ expresses it with the valueless /ribosomal_slippage, and
+        # ddbj-validator rejects the /exception form (same as vadr2ddbj.py).
+        if qualifiers.get("exception") == ["ribosomal slippage"]:
+            del qualifiers["exception"]
+            qualifiers["ribosomal_slippage"] = [None]
         return SeqFeature(location=location, type=self.type, qualifiers=qualifiers)
 
 
