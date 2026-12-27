@@ -5,7 +5,7 @@ import sys
 import argparse
 import logging
 import json
-VERSION = "1.7.3-0.3"
+VERSION = "1.7.3-0.4"
 
 
 parser = argparse.ArgumentParser(prog="vadr2mss.py",
